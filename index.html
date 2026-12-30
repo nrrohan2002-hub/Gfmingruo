@@ -1,0 +1,549 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Will You Be My Girlfriend? 💕</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Quicksand & Pacifico for a cute, romantic modern look -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Custom Fonts & Base Styling */
+        body {
+            font-family: 'Quicksand', sans-serif;
+            overflow: hidden; /* Prevent scrollbars when the No button jumps around */
+            touch-action: manipulation;
+            background: linear-gradient(135deg, #fff0f3 0%, #ffe5ec 45%, #ffccd5 100%);
+        }
+
+        .font-romantic {
+            font-family: 'Pacifico', cursive;
+        }
+
+        /* Floating Background Hearts Animation */
+        .bg-heart {
+            position: fixed;
+            bottom: -50px;
+            pointer-events: none;
+            z-index: 0;
+            animation: floatUp linear infinite;
+            opacity: 0.45;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) rotate(0deg) scale(0.8);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.55;
+            }
+            85% {
+                opacity: 0.45;
+            }
+            100% {
+                transform: translateY(-115vh) rotate(360deg) scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        /* Gentle Heartbeat Animation for the Main Illustration */
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            14% { transform: scale(1.12); }
+            28% { transform: scale(1); }
+            42% { transform: scale(1.12); }
+            70% { transform: scale(1); }
+        }
+
+        .animate-heartbeat {
+            animation: heartbeat 2s ease-in-out infinite;
+        }
+
+        /* Playful Wobble Animation for the Yes Button */
+        @keyframes wobble {
+            0% { transform: scale(var(--yes-scale, 1)) rotate(0deg); }
+            15% { transform: scale(calc(var(--yes-scale, 1) * 1.08)) rotate(-7deg); }
+            30% { transform: scale(calc(var(--yes-scale, 1) * 1.08)) rotate(7deg); }
+            45% { transform: scale(calc(var(--yes-scale, 1) * 1.04)) rotate(-5deg); }
+            60% { transform: scale(calc(var(--yes-scale, 1) * 1.04)) rotate(5deg); }
+            75% { transform: scale(var(--yes-scale, 1)) rotate(-2deg); }
+            100% { transform: scale(var(--yes-scale, 1)) rotate(0deg); }
+        }
+
+        .animate-wobble {
+            animation: wobble 0.6s ease-in-out;
+        }
+
+        /* Smooth Jumping Transition for No Button */
+        #no-btn {
+            transition: left 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        top 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        transform 0.15s ease,
+                        background-color 0.2s ease;
+            z-index: 50;
+        }
+
+        /* Smooth Scale Transition for Yes Button */
+        #yes-btn {
+            transform: scale(var(--yes-scale, 1));
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        box-shadow 0.3s ease;
+            z-index: 20;
+        }
+
+        /* Page Transition Fade & Pop */
+        .page-view {
+            transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .page-hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.92);
+        }
+
+        .page-active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: scale(1);
+        }
+
+        /* Confetti Canvas */
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 40;
+        }
+    </style>
+</head>
+<body class="min-h-screen w-full relative flex items-center justify-center p-4 select-none">
+
+    <!-- Subtle Floating Background Hearts Container -->
+    <div id="bg-hearts-container" class="fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
+
+    <!-- Celebration Confetti Canvas -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Main Application Card Wrapper -->
+    <main class="relative z-10 w-full max-w-lg flex items-center justify-center">
+
+        <!-- ================= PAGE 1: THE QUESTION ================= -->
+        <section id="page-question" class="page-view page-active w-full bg-white/80 backdrop-blur-md rounded-3xl shadow-2xl border border-pink-100 p-8 sm:p-10 text-center flex flex-col items-center">
+            
+            <!-- Cute Animated Heart Illustration -->
+            <div class="mb-5 animate-heartbeat">
+                <svg class="w-24 h-24 sm:w-28 sm:h-28 drop-shadow-md" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="heartGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#ff4d6d"/>
+                            <stop offset="100%" stop-color="#ff8fa3"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M50 88.9C50 88.9 12 63.5 12 34.5C12 20.4 22.8 10 35.5 10C42.9 10 47.7 14.3 50 18.8C52.3 14.3 57.1 10 64.5 10C77.2 10 88 20.4 88 34.5C88 63.5 50 88.9 50 88.9Z" fill="url(#heartGrad)"/>
+                    <!-- Cute glossy highlight -->
+                    <path d="M27 28C27 22.5 31.5 18 37 18" stroke="white" stroke-width="4" stroke-linecap="round" opacity="0.6"/>
+                    <!-- Cute blushing eyes & smile -->
+                    <circle cx="38" cy="46" r="3" fill="#590d22"/>
+                    <circle cx="62" cy="46" r="3" fill="#590d22"/>
+                    <ellipse cx="32" cy="52" rx="4" ry="2.2" fill="#ffccd5" opacity="0.9"/>
+                    <ellipse cx="68" cy="52" rx="4" ry="2.2" fill="#ffccd5" opacity="0.9"/>
+                    <path d="M45 52C47.5 55.5 52.5 55.5 55 52" stroke="#590d22" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>
+            </div>
+
+            <!-- Headline -->
+            <h1 class="font-romantic text-3xl sm:text-5xl text-rose-600 mb-3 leading-tight drop-shadow-sm">
+                Will you be my girlfriend?
+            </h1>
+
+            <p class="text-rose-400 font-semibold text-sm sm:text-base mb-8">
+                Choose wisely... my heart is waiting! 💕
+            </p>
+
+            <!-- Buttons Container -->
+            <div id="btn-area" class="flex flex-wrap items-center justify-center gap-4 sm:gap-6 w-full min-h-[72px] relative">
+                <!-- YES Button -->
+                <button id="yes-btn"
+                        class="px-8 py-3.5 rounded-full bg-gradient-to-r from-rose-500 to-pink-500 text-white font-bold text-lg sm:text-xl shadow-lg shadow-rose-300/60 hover:from-rose-600 hover:to-pink-600 active:scale-95 cursor-pointer select-none border-2 border-white/50">
+                    Yes! 💖
+                </button>
+
+                <!-- NO Button -->
+                <button id="no-btn"
+                        class="px-7 py-3.5 rounded-full bg-white text-rose-400 font-bold text-base sm:text-lg border-2 border-rose-200 shadow-md hover:bg-rose-50 cursor-pointer select-none whitespace-nowrap">
+                    No
+                </button>
+            </div>
+
+            <!-- Subtle playful hint after attempts -->
+            <p id="hint-text" class="mt-6 text-xs sm:text-sm text-rose-400/80 font-medium h-5 transition-opacity duration-300 opacity-0">
+                Hehe, you can't catch that one! 😉
+            </p>
+        </section>
+
+        <!-- ================= PAGE 2: CONGRATULATIONS ================= -->
+        <section id="page-congrats" class="page-view page-hidden absolute inset-0 flex items-center justify-center w-full">
+            <div class="w-full bg-white/85 backdrop-blur-md rounded-3xl shadow-2xl border border-pink-100 p-8 sm:p-10 text-center flex flex-col items-center relative">
+                
+                <!-- Replay Button in Corner -->
+                <button id="replay-btn"
+                        title="Replay"
+                        class="absolute top-4 right-4 px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-500 text-xs font-bold border border-rose-200 transition-colors cursor-pointer flex items-center gap-1 shadow-sm">
+                    <span>↺</span> Replay
+                </button>
+
+                <!-- Celebration Animated Icon -->
+                <div class="text-6xl sm:text-7xl mb-4 animate-bounce">
+                    🥰
+                </div>
+
+                <!-- Headline -->
+                <h2 class="font-romantic text-3xl sm:text-5xl text-rose-600 mb-3 leading-tight drop-shadow-sm">
+                    Congratulations! 🎉
+                </h2>
+
+                <div class="text-sm uppercase tracking-widest font-bold text-pink-400 mb-5">
+                    It's Official!
+                </div>
+
+                <!-- Romantic Quote Card -->
+                <div class="bg-gradient-to-br from-rose-50 to-pink-50 border border-pink-100 rounded-2xl p-5 sm:p-6 shadow-inner mb-6 w-full">
+                    <p class="text-rose-700 text-base sm:text-lg font-semibold leading-relaxed italic">
+                        "You just made me the happiest person in the world. Here's to all our favorite memories yet to come."
+                    </p>
+                </div>
+
+                <!-- Little heart divider -->
+                <div class="flex items-center gap-2 text-rose-400 text-lg">
+                    <span>♥</span>
+                    <span class="text-2xl animate-pulse">💖</span>
+                    <span>♥</span>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // ==========================================
+        // 1. Floating Background Hearts Generator
+        // ==========================================
+        const bgContainer = document.getElementById('bg-hearts-container');
+        const heartSymbols = ['♥', '💕', '💖', '💗', '💓', '🌸'];
+
+        function createBgHeart() {
+            const heart = document.createElement('span');
+            heart.classList.add('bg-heart');
+            heart.textContent = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+
+            const size = Math.random() * 20 + 14; // 14px - 34px
+            const left = Math.random() * 100; // 0% - 100%
+            const duration = Math.random() * 8 + 8; // 8s - 16s
+            const delay = Math.random() * 5;
+
+            heart.style.fontSize = `${size}px`;
+            heart.style.left = `${left}vw`;
+            heart.style.animationDuration = `${duration}s`;
+            heart.style.animationDelay = `${delay}s`;
+
+            bgContainer.appendChild(heart);
+
+            // Clean up element after animation completes
+            setTimeout(() => {
+                heart.remove();
+            }, (duration + delay) * 1000);
+        }
+
+        // Seed initial hearts and continuously spawn them
+        for (let i = 0; i < 16; i++) {
+            createBgHeart();
+        }
+        setInterval(createBgHeart, 900);
+
+        // ==========================================
+        // 2. Dodging "No" Button & Growing "Yes" Button
+        // ==========================================
+        const yesBtn = document.getElementById('yes-btn');
+        const noBtn = document.getElementById('no-btn');
+        const hintText = document.getElementById('hint-text');
+        const pageQuestion = document.getElementById('page-question');
+        const pageCongrats = document.getElementById('page-congrats');
+        const replayBtn = document.getElementById('replay-btn');
+
+        const noPhrases = [
+            "No",
+            "Are you sure?",
+            "Think again!",
+            "Nice try! 😉",
+            "Pretty please?",
+            "Don't do this!",
+            "Catch me first!",
+            "Wrong button! 😝",
+            "Just say Yes!"
+        ];
+
+        let dodgeCount = 0;
+        let yesScale = 1;
+        let isNoFloating = false;
+        let lastDodgeTime = 0;
+
+        /**
+         * Moves the "No" button to a random safe position inside the viewport,
+         * updates its playful text, and makes the "Yes" button grow and wobble.
+         */
+        function dodgeNoButton(e) {
+            if (e) {
+                e.preventDefault();
+            }
+
+            // Prevent double-firing on touch devices (touchstart + mouseover/click)
+            const now = Date.now();
+            if (now - lastDodgeTime < 120) return;
+            lastDodgeTime = now;
+
+            dodgeCount++;
+
+            // Update "No" button text cyclically
+            noBtn.textContent = noPhrases[dodgeCount % noPhrases.length];
+
+            // Show subtle hint after 2 attempts
+            if (dodgeCount >= 2) {
+                hintText.style.opacity = '1';
+            }
+
+            // Detach "No" button to fixed viewport positioning on first dodge
+            if (!isNoFloating) {
+                const rect = noBtn.getBoundingClientRect();
+                document.body.appendChild(noBtn);
+                noBtn.style.position = 'fixed';
+                noBtn.style.left = `${rect.left}px`;
+                noBtn.style.top = `${rect.top}px`;
+                noBtn.style.margin = '0';
+                isNoFloating = true;
+            }
+
+            // Calculate safe boundaries inside the viewport
+            const padding = 20;
+            const btnWidth = noBtn.offsetWidth || 120;
+            const btnHeight = noBtn.offsetHeight || 50;
+            const maxX = Math.max(padding, window.innerWidth - btnWidth - padding);
+            const maxY = Math.max(padding, window.innerHeight - btnHeight - padding);
+
+            // Pick a random spot that is reasonably far from current position
+            let newX, newY;
+            const curX = parseFloat(noBtn.style.left) || 0;
+            const curY = parseFloat(noBtn.style.top) || 0;
+            let attempts = 0;
+
+            do {
+                newX = Math.random() * (maxX - padding) + padding;
+                newY = Math.random() * (maxY - padding) + padding;
+                attempts++;
+            } while (Math.hypot(newX - curX, newY - curY) < 110 && attempts < 10);
+
+            // Apply new position on next frame for smooth CSS transition
+            requestAnimationFrame(() => {
+                noBtn.style.left = `${newX}px`;
+                noBtn.style.top = `${newY}px`;
+            });
+
+            // Grow the "Yes" button (capped so it stays playable and gorgeous)
+            yesScale = Math.min(2.35, yesScale + 0.14);
+            yesBtn.style.setProperty('--yes-scale', yesScale.toFixed(2));
+
+            // Trigger playful wobble animation by restarting the class
+            yesBtn.classList.remove('animate-wobble');
+            void yesBtn.offsetWidth; // Force reflow
+            yesBtn.classList.add('animate-wobble');
+        }
+
+        // Attach desktop hover and click + mobile touch events
+        noBtn.addEventListener('mouseenter', dodgeNoButton);
+        noBtn.addEventListener('touchstart', dodgeNoButton, { passive: false });
+        noBtn.addEventListener('click', dodgeNoButton);
+
+        // Keep "No" button inside viewport on window resize
+        window.addEventListener('resize', () => {
+            if (isNoFloating) {
+                const padding = 16;
+                const maxX = Math.max(padding, window.innerWidth - noBtn.offsetWidth - padding);
+                const maxY = Math.max(padding, window.innerHeight - noBtn.offsetHeight - padding);
+                const curX = parseFloat(noBtn.style.left) || padding;
+                const curY = parseFloat(noBtn.style.top) || padding;
+                noBtn.style.left = `${Math.min(Math.max(padding, curX), maxX)}px`;
+                noBtn.style.top = `${Math.min(Math.max(padding, curY), maxY)}px`;
+            }
+            resizeCanvas();
+        });
+
+        // ==========================================
+        // 3. Confetti & Hearts Celebration Canvas
+        // ==========================================
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let animationFrameId = null;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+
+        const confettiColors = ['#ff4d6d', '#ff8fa3', '#ffb3c1', '#ffd166', '#c77dff', '#ff758f', '#ffffff'];
+
+        function spawnConfettiBurst(count = 140) {
+            const originX = canvas.width / 2;
+            const originY = canvas.height / 2;
+
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 11 + 4;
+                const isHeart = Math.random() < 0.35;
+
+                particles.push({
+                    x: originX,
+                    y: originY,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 4,
+                    size: isHeart ? Math.random() * 10 + 8 : Math.random() * 8 + 4,
+                    color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+                    rotation: Math.random() * Math.PI * 2,
+                    rotationSpeed: (Math.random() - 0.5) * 0.2,
+                    gravity: 0.18,
+                    drag: 0.985,
+                    opacity: 1,
+                    isHeart
+                });
+            }
+        }
+
+        function drawHeart(x, y, size, color, rotation, opacity) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(rotation);
+            ctx.globalAlpha = opacity;
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            const topCurveHeight = size * 0.3;
+            ctx.moveTo(0, topCurveHeight);
+            ctx.bezierCurveTo(0, 0, -size / 2, 0, -size / 2, topCurveHeight);
+            ctx.bezierCurveTo(-size / 2, (size + topCurveHeight) / 2, 0, (size + topCurveHeight) / 1.15, 0, size);
+            ctx.bezierCurveTo(0, (size + topCurveHeight) / 1.15, size / 2, (size + topCurveHeight) / 2, size / 2, topCurveHeight);
+            ctx.bezierCurveTo(size / 2, 0, 0, 0, 0, topCurveHeight);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function updateConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            particles = particles.filter(p => p.opacity > 0.02);
+
+            for (const p of particles) {
+                p.vx *= p.drag;
+                p.vy *= p.drag;
+                p.vy += p.gravity;
+                p.x += p.vx;
+                p.y += p.vy;
+                p.rotation += p.rotationSpeed;
+                p.opacity -= 0.008;
+
+                if (p.isHeart) {
+                    drawHeart(p.x, p.y, p.size, p.color, p.rotation, Math.max(0, p.opacity));
+                } else {
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rotation);
+                    ctx.globalAlpha = Math.max(0, p.opacity);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+                    ctx.restore();
+                }
+            }
+
+            if (particles.length > 0) {
+                animationFrameId = requestAnimationFrame(updateConfetti);
+            } else {
+                animationFrameId = null;
+            }
+        }
+
+        function triggerCelebration() {
+            spawnConfettiBurst(150);
+            if (!animationFrameId) {
+                updateConfetti();
+            }
+            // Secondary burst for extra magic
+            setTimeout(() => {
+                spawnConfettiBurst(70);
+                if (!animationFrameId) updateConfetti();
+            }, 450);
+        }
+
+        // ==========================================
+        // 4. Page Navigation (Yes & Replay)
+        // ==========================================
+        const btnArea = document.getElementById('btn-area');
+
+        yesBtn.addEventListener('click', () => {
+            // Hide the floating No button smoothly
+            noBtn.style.opacity = '0';
+            noBtn.style.pointerEvents = 'none';
+
+            // Transition from Page 1 to Page 2
+            pageQuestion.classList.remove('page-active');
+            pageQuestion.classList.add('page-hidden');
+
+            pageCongrats.classList.remove('page-hidden');
+            pageCongrats.classList.add('page-active');
+
+            // Launch confetti & hearts!
+            triggerCelebration();
+        });
+
+        replayBtn.addEventListener('click', () => {
+            // Reset state
+            dodgeCount = 0;
+            yesScale = 1;
+            isNoFloating = false;
+            hintText.style.opacity = '0';
+
+            yesBtn.style.setProperty('--yes-scale', '1');
+            yesBtn.classList.remove('animate-wobble');
+
+            // Put No button back in its original flex container
+            btnArea.appendChild(noBtn);
+            noBtn.textContent = noPhrases[0];
+            noBtn.style.position = '';
+            noBtn.style.left = '';
+            noBtn.style.top = '';
+            noBtn.style.margin = '';
+            noBtn.style.opacity = '1';
+            noBtn.style.pointerEvents = 'auto';
+
+            // Clear confetti
+            particles = [];
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Switch back to Page 1
+            pageCongrats.classList.remove('page-active');
+            pageCongrats.classList.add('page-hidden');
+
+            pageQuestion.classList.remove('page-hidden');
+            pageQuestion.classList.add('page-active');
+        });
+    </script>
+</body>
+</html>
+```
